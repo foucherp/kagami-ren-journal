@@ -108,8 +108,8 @@ async function edit(entry,onSaved,access=null){
    catch(err){status.textContent='Lecture de l’image impossible.';return}
   }else if(!entry&&!result.image){
    const all=await load();
-   const defaults=owner==='silk'?['images/Silk.jpeg']:owner==='hesperis'?['images/Hesperis_video1.jpeg']:['images/Vesper_video1.jpeg','images/Vesper_video2.jpeg','images/Vesper_video3.jpeg','images/Vesper_video4.jpeg','images/Vesper_video5.jpeg'];
-   const images=[...new Set([...defaults,...all.map(x=>x.image).filter(x=>typeof x==='string'&&(x.startsWith('data:image/')||x.startsWith('images/')))])];
+   const defaults=owner==='silk'?['images/Silk_video1.jpeg','images/Silk_video2.jpeg','images/Silk_video3.jpeg','images/Silk_video4.jpeg','images/Silk_video5.jpeg','images/Silk_video6.jpeg']:owner==='hesperis'?['images/Hesperis_video1.jpeg']:['images/Vesper_video1.jpeg','images/Vesper_video2.jpeg','images/Vesper_video3.jpeg','images/Vesper_video4.jpeg','images/Vesper_video5.jpeg'];
+   const images=[...new Set([...defaults,...all.map(x=>x.image).filter(x=>typeof x==='string'&&(x.startsWith('data:image/')||x.startsWith('images/'))&&!(owner==='silk'&&x==='images/Silk.jpeg'))])];
    result.image=images[Math.floor(Math.random()*images.length)];
   }
 
