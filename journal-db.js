@@ -3,7 +3,7 @@
 'use strict';
 const URL='https://alzcnmmxumcqiermylik.supabase.co',KEY='sb_publishable_jqzqRJzA-Bj5p7d_T7OMnw_h9hlzsV2';
 const client=window.supabase?.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const owner=location.pathname.toLowerCase().includes('hesperis')?'hesperis':'vesper';
+const owner=location.pathname.toLowerCase().match(/(?:vlog|archive)-(hesperis|silk)\.html$/)?.[1]||'vesper';
 const prefix=owner.toUpperCase()+'_',table=owner+'_journal';
 let authorized=false,stored=[],available=false;
 const legacy=()=>owner==='vesper'&&typeof entries!=='undefined'&&Array.isArray(entries)?entries:[];
@@ -15,7 +15,7 @@ async function load(){
  return stored.length?stored:legacy();
 }
 async function init(){
- if(!client)return {entries:legacy(),editable:false};
+ if(!client)return {entries:legacy(),editable:false,available:false};
  const {data:{session}}=await client.auth.getSession();
  if(session){
   const {data}=await client.from('opinion_members').select('member_id').eq('email',session.user.email.toLowerCase()).maybeSingle();
@@ -28,7 +28,7 @@ async function init(){
   if(error)console.error('Import du journal impossible',error);
   else all=await load();
  }
- return {entries:all,editable:authorized};
+ return {entries:all,editable:authorized&&available,available};
 }
 const bytes64=bytes=>btoa(String.fromCharCode(...bytes));
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -108,7 +108,7 @@ async function edit(entry,onSaved,access=null){
    catch(err){status.textContent='Lecture de l’image impossible.';return}
   }else if(!entry&&!result.image){
    const all=await load();
-   const defaults=owner==='hesperis'?['images/Hesperis_video1.jpeg']:['images/Vesper_video1.jpeg','images/Vesper_video2.jpeg','images/Vesper_video3.jpeg','images/Vesper_video4.jpeg','images/Vesper_video5.jpeg'];
+   const defaults=owner==='silk'?['images/Silk.jpeg']:owner==='hesperis'?['images/Hesperis_video1.jpeg']:['images/Vesper_video1.jpeg','images/Vesper_video2.jpeg','images/Vesper_video3.jpeg','images/Vesper_video4.jpeg','images/Vesper_video5.jpeg'];
    const images=[...new Set([...defaults,...all.map(x=>x.image).filter(x=>typeof x==='string'&&(x.startsWith('data:image/')||x.startsWith('images/')))])];
    result.image=images[Math.floor(Math.random()*images.length)];
   }
@@ -134,6 +134,6 @@ async function edit(entry,onSaved,access=null){
  }
  d.append(actions);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
 }
-window.RunnerJournal={init,load,edit,get canEdit(){return authorized}};
+window.RunnerJournal={owner,init,load,edit,get canEdit(){return authorized&&available}};
 window.VesperJournal=window.RunnerJournal;
 })();
