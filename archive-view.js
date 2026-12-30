@@ -6,10 +6,10 @@ const state=await journal.init();
 const entry=state.entries.find(x=>x.id===new URLSearchParams(location.search).get('id'));
 const transcript=document.getElementById('transcript');
 if(!entry){document.getElementById('title').textContent='ARCHIVE INTROUVABLE';return}
-const isHesperis=location.pathname.toLowerCase().includes('hesperis');
+const owner=journal.owner;
 const image=document.querySelector('.video-still img');
 const stills={VESPER_001:'images/Vesper_video5.jpeg',VESPER_002:'images/Vesper_video2.jpeg',VESPER_003:'images/Vesper_video3.jpeg',VESPER_004:'images/Vesper_video4.jpeg'};
-const fallback=isHesperis?'images/Hesperis_video1.jpeg':(stills[entry.id]||'images/Vesper_video1.jpeg');
+const fallback=owner==='silk'?'images/Silk.jpeg':owner==='hesperis'?'images/Hesperis_video1.jpeg':(stills[entry.id]||'images/Vesper_video1.jpeg');
 image.src=typeof entry.image==='string'&&(entry.image.startsWith('data:image/')||entry.image.startsWith('images/'))?entry.image:fallback;
 document.getElementById('title').textContent=entry.title;
 document.getElementById('meta').textContent=entry.date+' // '+(entry.location||'');
