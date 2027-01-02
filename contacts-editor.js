@@ -29,7 +29,7 @@ async function openEditor(kind,existing,onSaved){
  if(!client){msg(d,'Connexion Supabase indisponible.',true);d.showModal();return}
  let owner;try{owner=await member()}catch(e){msg(d,e.message,true);d.showModal();return}
  if(!owner){await login(d);d.showModal();return}
- if(!(owner===kind||(owner==='vesper'&&['team','common'].includes(kind)))||(existing&&existing.kind!==kind)){msg(d,'Seul le propriétaire de ce carnet peut modifier ses contacts.',true);d.showModal();return}
+ if(!(owner===kind||(owner==='silk'&&['team','common'].includes(kind)))||(existing&&existing.kind!==kind)){msg(d,'Seul le propriétaire de ce carnet peut modifier ses contacts.',true);d.showModal();return}
  const info=existing?.info||{},inputs={};
  for(const [key,label,required] of fields)inputs[key]=line(d,label,'text',info[key]|| (key==='nom'?existing?.name:key==='role'?existing?.role:'')||'',required);
  inputs.alias=line(d,'PSEUDONYMES / SURNOMS (séparés par des virgules)','text',[...new Set([...(Array.isArray(info.alias)?info.alias:[]),...(legacyAliases[existing?.name]||legacyAliases[info.nom]||[])])].join(', '));
